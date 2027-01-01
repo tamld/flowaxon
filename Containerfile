@@ -3,8 +3,8 @@ WORKDIR /src
 COPY go.mod main.go ./
 RUN apk update && apk upgrade --no-cache && CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /flowaxon-engine main.go
 
-FROM docker.io/library/alpine:latest
-RUN apk update && apk upgrade --no-cache && apk add --no-cache ca-certificates
+# The program is one static file. No shell and no packages means nothing else to patch.
+FROM gcr.io/distroless/static:nonroot
 LABEL io.containers.autoupdate="registry"
 LABEL org.opencontainers.image.source="https://github.com/tamld/flowaxon"
 WORKDIR /app
