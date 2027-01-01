@@ -172,7 +172,8 @@ jobs:
     name: "Stage 6 — Gated GHCR Publish & SLSA Provenance Attestation"
     runs-on: ubuntu-latest
     needs: [supply-chain-and-dlp, sast-and-sca, sri-and-visual-e2e-gate, container-trivy-and-sbom, live-dast-probe]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A run by hand or from the nightly scan publishes too: that is how fixed packages get into the image.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
