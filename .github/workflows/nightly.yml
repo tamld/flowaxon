@@ -54,6 +54,23 @@ jobs:
           echo "- Anchore Grype Gate: Completed (--fail-on high)" >> "$GITHUB_STEP_SUMMARY"
 
   # ==========================================================================
+  # JOB 1B: FIXED PACKAGES GET IN WITHOUT A COMMIT
+  # The image was red for eight weeks because only a push built it again.
+  # ==========================================================================
+  rebuild:
+    name: "Rebuild the image after a failed rescan"
+    needs: [image-rescan]
+    if: failure() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the full pipeline, it scans before it publishes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci-cd.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  # ==========================================================================
   # JOB 2: LOCAL EPHEMERAL CONTAINER DAST PROBE SUITE (STAGE 5 REPLICA)
   # ==========================================================================
   dast-rescan:
